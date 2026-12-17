@@ -1,0 +1,6 @@
+flask
+flask-sock
+websocket-client
+flask-cors
+dotenv
+gunicorn
