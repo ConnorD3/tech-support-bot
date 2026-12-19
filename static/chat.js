@@ -2,12 +2,13 @@ document.addEventListener("DOMContentLoaded", () => {
     const container = document.getElementById("chat-section");
     if (!container) return;
 
-    // 1. Inject the live feed and input form into the target HTML section
+    // 1. Inject the live feed, input form, and End Chat button into the target HTML section
     container.innerHTML = `
         <div id="chat-feed" style="height: 350px; overflow-y: auto; border: 1px solid #ccc; padding: 12px; margin-bottom: 10px; font-family: sans-serif;"></div>
         <form id="chat-form" style="display: flex; gap: 8px;">
             <input id="chat-input" type="text" placeholder="Connecting..." disabled style="flex: 1; padding: 8px;" required />
             <button id="chat-send" type="submit" disabled style="padding: 8px 16px;">Send</button>
+            <button id="chat-end" type="button" disabled style="padding: 8px 16px; background-color: #d9534f; color: white; border: none; cursor: pointer;">End Chat</button>
         </form>
     `;
 
@@ -15,6 +16,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const form = document.getElementById("chat-form");
     const input = document.getElementById("chat-input");
     const sendBtn = document.getElementById("chat-send");
+    const endBtn = document.getElementById("chat-end");
 
     // 2. Open WebSocket connection (automatically uses wss:// on HTTPS, ws:// locally)
     const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
@@ -37,6 +39,7 @@ document.addEventListener("DOMContentLoaded", () => {
     socket.onopen = () => {
         input.disabled = false;
         sendBtn.disabled = false;
+        endBtn.disabled = false;
         input.placeholder = "Type a message...";
         input.focus();
     };
@@ -66,6 +69,10 @@ document.addEventListener("DOMContentLoaded", () => {
     socket.onclose = () => {
         input.disabled = true;
         sendBtn.disabled = true;
+        endBtn.disabled = true;
+        endBtn.textContent = "Chat Ended";
+        endBtn.style.backgroundColor = "#6c757d";
+        endBtn.style.cursor = "default";
         input.placeholder = "Session disconnected. Refresh to start a new chat.";
     };
 
@@ -81,5 +88,13 @@ document.addEventListener("DOMContentLoaded", () => {
         input.value = "";
         input.disabled = true;
         sendBtn.disabled = true;
+    });
+
+    // 5. Close WebSocket connection when End Chat is clicked
+    endBtn.addEventListener("click", () => {
+        if (socket.readyState === WebSocket.OPEN) {
+            socket.close(1000, "User ended chat");
+            addMessage("System", "Chat ended. Transcript saved.");
+        }
     });
 });

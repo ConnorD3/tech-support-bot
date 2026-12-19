@@ -2,5 +2,6 @@ flask
 flask-sock
 websocket-client
 flask-cors
+azure-storage-blob
 dotenv
 gunicorn
